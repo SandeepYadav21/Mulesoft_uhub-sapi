@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="d3bcd30d-e033-4318-9ba9-274a6846da1a" basePath="covid" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<flow name="register-covid-caseFlow" doc:id="d74d7414-c9be-4a76-b24c-1e3e25beec2b" >
+		<http:listener doc:name="Listener" doc:id="aa923e6f-322e-44b0-ba67-18dd32f1f6df" config-ref="HTTP_Listener_config" path="v1/cases" allowedMethods="POST">
+			<http:response statusCode="#[vars.statusCode]" reasonPhrase='#[vars.httpReason]' >
+			</http:response>
+		</http:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="21717b65-21ea-4acc-bdd7-edd5e30542bf" message="#[payload]"/>
+		<ee:transform doc:name="Transform Message" doc:id="6050ab97-42a8-4859-a934-3e588dd20ce5">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/xml
+---
+{
+	COVID_CASE: {
+		FIRST_NAME: payload.firstName,
+		LAST_NAME: payload.lastName,
+		PHONE: payload.phone,
+		EMAIL: payload.email,
+		DATE_OF_BIRTH: payload.dateOfBirth as Date,
+		COUNTRY: payload.address.country
+	}
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="868d118b-62c5-4a31-9304-cf2ec27b6ceb" message="#[payload]" />
+		<set-payload value='#["success-response"]' doc:name="Set Payload" doc:id="0fa927d6-8450-4875-ac4a-4760ab28b77b" />
+		<set-variable value="200" doc:name="Set Variable" doc:id="d77f44b4-9225-455e-87d7-3b6d4e4d1397" variableName="statusCode"/>
+		<set-variable value='#["Ok"]' doc:name="Set Variable" doc:id="229a6e7f-b0dc-43cf-9f9d-aa64819c8a62" variableName="httpReason"/>
+	</flow>
+</mule>

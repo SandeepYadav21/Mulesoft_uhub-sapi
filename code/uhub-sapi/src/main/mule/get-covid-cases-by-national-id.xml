@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<flow name="get-covid-cases-by-national-idFlow" doc:id="607f37d6-a098-43d2-b4f2-798c4cb531f5" >
+		<http:listener doc:name="Listener" doc:id="ca5302cc-f550-4a79-8890-402a9e2d4654" config-ref="HTTP_Listener_config" path="v1/cases/{nationalId}/{tech}" allowedMethods="GET"/>
+		<logger level="INFO" doc:name="Logger" doc:id="5850ee01-0dbb-4257-a132-c46b78e91f4c" message="#[attributes.uriParams.nationalId.tech]"/>
+	</flow>
+</mule>
